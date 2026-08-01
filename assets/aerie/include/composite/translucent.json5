@@ -37,7 +37,8 @@
 			name: "translucent_gbuffer",
 			depthAttachment: {
 				image: "translucent_depth", 
-				clearDepth: 1.0
+				clearDepth: 1.0,
+				ifDepthIsReversed: { clearDepth: 0.0 }
 			},
 			colorAttachments: [
 				{

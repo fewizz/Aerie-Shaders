@@ -18,6 +18,14 @@ vec2 taaOffsets[8] = vec2[8](
 	vec2(-0.75,-0.25) * 0.75
 );
 
+#if defined CANPIPE_REVERSED_DEPTH
+const bool depthIsReversed = true;
+const float depthFar = 0.0;
+#else
+const bool depthIsReversed = false;
+const float depthFar = 1.0;
+#endif
+
 #include aerie:general
 #include aerie:lighting
 #include aerie:clouds

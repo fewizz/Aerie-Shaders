@@ -22,10 +22,9 @@ layout(location = 0) out vec4 fragColor;
 // Fabulous sorting algorithm by me - branchless, light
 // 1.0 if a is greater than b, 0.0 otherwise. 
 float getClosestDepth(const in float a, inout float b) {
-    float isACloser = step(a, b);
-    b = mix(b, min(a, b), isACloser);
-
-    return isACloser;
+	float isACloser = depthIsReversed ? step(-a, -b) : step(a, b);
+	b = mix(b, depthIsReversed ? max(a, b) : min(a, b), isACloser);
+	return isACloser;
 }
 
 void insertLayer(inout vec3 background, const in vec4 foreground, inout float backgroundDepth, const in float foregroundDepth) {
@@ -50,10 +49,10 @@ void main() {
 	float weatherDepth = texture(u_weather_depth, texcoord).r;
 
 	// Calculate per-pixel view direction
-	vec3 viewDir = normalize(setupSceneSpacePos(texcoord, 1.0));
+	vec3 viewDir = normalize(setupSceneSpacePos(texcoord, depthFar));
 
 	// Fix up sky
-	if(mainDepth == 1.0) {
+	if(mainDepth == depthFar) {
 		// forward rendering doesn't control the sky, so we put sky to linear in post
 		mainColor.rgb = pow(mainColor.rgb, vec3(2.2));
 
@@ -92,7 +91,7 @@ void main() {
 		vec3 sceneSpacePos = setupSceneSpacePos(texcoord, compositeDepth);
 
 		vec4 cloudsColor = vec4(0.0);
-		float cloudsDepth = 1.0;
+		float cloudsDepth = depthFar;
 
 		Hit cloudsHit = raytraceClouds(viewDir, u_noise);
 		float cloudsHitDistance = length(cloudsHit.pos);

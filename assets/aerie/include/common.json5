@@ -10,6 +10,8 @@
 	// This makes the vanilla sky look good; if you don't plan on using the vanilla sky, disable this
 	runVanillaClear: true,
 
+	awareOfDepthRangeChanges: true,
+
 	materialProgram: {
 		vertexSource: "aerie:shaders/gbuffer/main.vert",
 		fragmentSource: "aerie:shaders/gbuffer/main.frag",
@@ -119,7 +121,8 @@
 			name: "main_gbuffer",
 			depthAttachment: {
 				image: "main_depth", 
-				clearDepth: 1.0
+				clearDepth: 1.0,
+				ifDepthIsReversed: { clearDepth: 0.0 }
 			},
 			colorAttachments: [
 				{

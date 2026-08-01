@@ -59,11 +59,12 @@ float taaBlendFactor(in vec2 currentCoord, in vec2 previousCoord) {
 void main() {
 	#ifdef TAA
 		vec4 color = texture(u_color, texcoord);
-		
+
 		float depth = texture(u_depth, texcoord).r;
 		float handDepth = texture(u_hand_depth, texcoord).r;
-		
-		vec3 viewPos = setupSceneSpacePos(texcoord, min(depth, handDepth));
+
+		vec3 viewPos = setupSceneSpacePos(texcoord, depthIsReversed ? max(depth, handDepth) : min(depth, handDepth));
+
 		vec3 positionDifference = frx_cameraPos - frx_lastCameraPos;
 		vec3 lastScreenPos = lastFrameSceneSpaceToScreenSpace(viewPos + positionDifference);
 

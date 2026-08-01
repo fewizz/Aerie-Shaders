@@ -36,7 +36,8 @@
 			name: "clouds_gbuffer",
 			depthAttachment: {
 				image: "clouds_depth", 
-				clearDepth: 1.0
+				clearDepth: 1.0,
+				ifDepthIsReversed: { clearDepth: 0.0 }
 			},
 			colorAttachments: [
 				{

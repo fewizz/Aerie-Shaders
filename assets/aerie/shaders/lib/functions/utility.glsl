@@ -21,45 +21,62 @@ float getWorldTime() {
 // Space conversions
 // Scene space: Position centered on the camera, axes are world-aligned
 // View space: Also called camera and eye space, axes are view-aligned (Z points out from camera)
+
+vec3 screenToClipSpacePos(vec3 screenSpacePos) {
+    #if defined CANPIPE_Z_ZERO_TO_ONE
+        return vec3(screenSpacePos.xy * 2.0 - 1.0, screenSpacePos.z);
+    #else
+        return screenSpacePos * 2.0 - 1.0;
+    #endif
+}
+
+vec3 clipSpaceToScreenSpacePos(vec4 clipSpacePos) {
+    #if defined CANPIPE_Z_ZERO_TO_ONE
+        return vec3((clipSpacePos.xy / clipSpacePos.w) * 0.5 + 0.5, clipSpacePos.z / clipSpacePos.w);
+    #else
+        return (clipSpacePos.xyz / clipSpacePos.w) * 0.5 + 0.5;
+    #endif
+}
+
 vec3 setupSceneSpacePos(in vec2 texcoord, in float depth) {
     vec3 screenSpacePos = vec3(texcoord, depth);
-    vec3 clipSpacePos = screenSpacePos * 2.0 - 1.0;
+    vec3 clipSpacePos = screenToClipSpacePos(screenSpacePos);
     vec4 temp = frx_inverseViewProjectionMatrix * vec4(clipSpacePos, 1.0);
     return temp.xyz / temp.w;
 }
 vec3 sceneSpaceToScreenSpace(in vec3 sceneSpacePos) {
     vec4 temp = frx_viewProjectionMatrix * vec4(sceneSpacePos, 1.0);
-    return (temp.xyz / temp.w) * 0.5 + 0.5;
+    return clipSpaceToScreenSpacePos(temp);
 }
 vec3 setupViewSpacePos(in vec2 texcoord, in float depth) {
     vec3 screenSpacePos = vec3(texcoord, depth);
-    vec3 clipSpacePos = screenSpacePos * 2.0 - 1.0;
+    vec3 clipSpacePos = screenToClipSpacePos(screenSpacePos);
     vec4 temp = frx_inverseProjectionMatrix * vec4(clipSpacePos, 1.0);
     return temp.xyz / temp.w;
 }
 vec3 viewSpaceToScreenSpace(in vec3 viewSpacePos) {
     vec4 temp = frx_projectionMatrix * vec4(viewSpacePos, 1.0);
-    return (temp.xyz / temp.w) * 0.5 + 0.5;
+    return clipSpaceToScreenSpacePos(temp);
 }
 vec3 setupCleanSceneSpacePos(in vec2 texcoord, in float depth) {
     vec3 screenSpacePos = vec3(texcoord, depth);
-    vec3 clipSpacePos = screenSpacePos * 2.0 - 1.0;
+    vec3 clipSpacePos = screenToClipSpacePos(screenSpacePos);
     vec4 temp = frx_inverseCleanViewProjectionMatrix * vec4(clipSpacePos, 1.0);
     return temp.xyz / temp.w;
 }
 vec3 cleanSceneSpaceToScreenSpace(in vec3 sceneSpacePos) {
     vec4 temp = frx_cleanViewProjectionMatrix * vec4(sceneSpacePos, 1.0);
-    return (temp.xyz / temp.w) * 0.5 + 0.5;
+    return clipSpaceToScreenSpacePos(temp);
 }
 vec3 setupLastFrameSceneSpacePos(in vec2 texcoord, in float depth) {
     vec3 screenSpacePos = vec3(texcoord, depth);
-    vec3 clipSpacePos = screenSpacePos * 2.0 - 1.0;
+    vec3 clipSpacePos = screenToClipSpacePos(screenSpacePos);
     vec4 temp = (frx_lastViewProjectionMatrix) * vec4(clipSpacePos, 1.0);
     return temp.xyz / temp.w;
 }
 vec3 lastFrameSceneSpaceToScreenSpace(in vec3 sceneSpacePos) {
     vec4 temp = frx_lastViewProjectionMatrix * vec4(sceneSpacePos, 1.0);
-    return (temp.xyz / temp.w) * 0.5 + 0.5;
+    return clipSpaceToScreenSpacePos(temp);
 }
 vec3 sceneSpaceToViewSpace(in vec3 sceneSpacePos) {
     vec3 screenPos = sceneSpaceToScreenSpace(sceneSpacePos);

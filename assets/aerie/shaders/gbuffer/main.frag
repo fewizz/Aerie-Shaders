@@ -40,7 +40,8 @@ layout(location = 0) out vec4 fragColor;
 		shadowViewPos = frx_shadowViewMatrix * vec4(sceneSpacePos + bias * (1.5 + (3 - cascade)), 1.0);
 
 		vec4 shadowClipPos = frx_shadowProjectionMatrix(cascade) * shadowViewPos;
-		vec3 shadowScreenPos = (shadowClipPos.xyz / shadowClipPos.w) * 0.5 + 0.5;
+
+		vec3 shadowScreenPos = clipSpaceToScreenSpacePos(shadowClipPos);
 
 		return shadowScreenPos;
 	}
